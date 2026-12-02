@@ -201,8 +201,11 @@ ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;g
   function rect(x,y,w,h,fill,stroke,r,sw){
     return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r==null?4:r)+'" fill="'+fill+'" stroke="'+(stroke||'none')+'" stroke-width="'+(sw||1)+'"/>';
   }
+  /* 폰(폭 600px 이하)에서는 그림 속 작은 글자를 키움 */
+  var PHONE=window.matchMedia('(max-width:600px)');
+  function fs(size){ size=size||12; return (PHONE.matches && size<=14) ? Math.round(size*1.25*10)/10 : size; }
   function txt(x,y,s,size,fill,anchor,weight,extra){
-    return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(fill||'#333')+'" text-anchor="'+(anchor||'middle')+'" font-weight="'+(weight||400)+'" dominant-baseline="central" '+(extra||'')+'>'+s+'</text>';
+    return '<text x="'+x+'" y="'+y+'" font-size="'+fs(size)+'" fill="'+(fill||'#333')+'" text-anchor="'+(anchor||'middle')+'" font-weight="'+(weight||400)+'" dominant-baseline="central" '+(extra||'')+'>'+s+'</text>';
   }
 
   /* =============== SAMSUNG scenes =============== */
@@ -255,7 +258,7 @@ function btn(x,y,w,h,s,size,disabled){
       s+=rect(x,62,152,56,on?'#8bbbe6':'#bcd6ec',on?'#1f5bd8':'#9fc1de',3,on?2.5:1);
       s+=txt(x+6,74,'32:00:0'+i,10,'#4a5a6a','start');
       s+=rect(x+10,88,26,18,'none','#5a6b7c',2,1.4)+'<path d="M'+(x+14)+' 100 h18 M'+(x+14)+' 96 h18" stroke="#5a6b7c" stroke-width="1.2"/>';
-      s+=txt(x+80,104,'꺼짐',10,'#5a6b7c','start')+txt(x+118,104,'↗24°C',10,'#5a6b7c','start');
+      s+=txt(x+100,104,'꺼짐',10,'#5a6b7c','end')+txt(x+146,104,'↗24°C',10,'#5a6b7c','end');
       t['t'+i]=[x,62,152,56];
     }
     s+=rect(0,334,640,36,'#f3f4f5','#d3d6da',0,1);
@@ -703,7 +706,7 @@ var U0=['heat','heat','err'];
 
   function wait(ms,tk){return new Promise(function(r){setTimeout(function(){r(tk===token)},ms)})}
   /* ---- portrait (phone) layout ---- */
-  var svgEl=$('#screen'), MQ=window.matchMedia('(max-width:600px)'), portrait=MQ.matches, parts=null, lastFocus=null;
+  var svgEl=$('#screen'), MQ=window.matchMedia('(max-width:600px)'), portrait=false, /* 세로 배치 끔: 항상 가로 화면 */ parts=null, lastFocus=null;
   var PW=360, GAP=14;
   var LAYOUT={ /* [sx,sy,sw,sh,scale] stacked top to bottom */
     onoff:[[20,88,232,228,0.9],[298,26,316,318,1.06]],
@@ -918,7 +921,7 @@ var U0=['heat','heat','err'];
     var wantTab=valid?m[2]:B.tabs[0][0];
     if(m[1]!==brand || wantTab!==tab) showBrand(m[1],wantTab,false);
   }
-  function onMQ(){ var was=portrait; portrait=MQ.matches; if(was!==portrait && brand){ fingerAt=null; run(); } }
+  function onMQ(){ if(brand){ fingerAt=null; run(); } } /* 폰/PC 전환 시 글자 크기 다시 그림 */
   if(MQ.addEventListener) MQ.addEventListener('change',onMQ); else if(MQ.addListener) MQ.addListener(onMQ);
   window.addEventListener('hashchange',fromHash);
   fromHash();
